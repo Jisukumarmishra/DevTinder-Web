@@ -223,3 +223,61 @@ Socket.io is a libraru that enables , low latency, bidirectional and event based
 - intialize the chat window with the previous messages
 - create a socket connection between the two users
 - listen for events on the socket connection
+
+# Feat: Build Green Dot Bar if User is Online
+
+Use :- Map<userId, Set<socketId>>
+If a user opens two browser tabs and closes one, a simple userId -> socketId map would wrongly mark them offline. Storing a Set of socket IDs per user keeps them online until their last tab closes.
+
+# backend
+
+Backend (utils/socket.js):
+
+Initialize const onlineUsers = new Map(); outside io.on("connection").
+
+On connection: add socket.id to onlineUsers.get(userId) and broadcast io.emit("onlineUsers", Array.from(onlineUsers.keys())).
+
+On disconnect: remove socket.id; if userSockets.size === 0, delete userId from onlineUsers and broadcast the updated array.
+
+# frontend
+
+Frontend (Chat.jsx):
+
+Listen to socket.on("onlineUsers", (users) => setOnlineUsers(users)) inside your single socket useEffect.
+
+Check onlineUsers.includes(conn.\_id) to conditionally render the green badge:
+
+JavaScript
+
+<div className="relative">
+  <img src={conn.photoUrl} className="w-12 h-12 rounded-full object-cover" alt={conn.firstName} />
+  {isConnOnline && (
+    <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-base-200 rounded-full" />
+  )}
+</div>
+
+# Dynamic Last Seen Tracking
+
+# User Schema (models/user.js):
+
+- Add lastSeen: { type: Date, default: Date.now }.
+- Also ensure your /user/connections route includes lastSeen in USER_SAFE_DATA
+
+# Backend disconnect (utils/socket.js):
+
+- Make the disconnect callback async. When userSockets.size === 0:
+  const lastSeen = new Date();
+  await User.findByIdAndUpdate(userId, { lastSeen });
+  io.emit("userLastSeen", { userId, lastSeen });
+
+# Frontend (Chat.jsx):
+
+. Store live updates in lastSeenMap via socket.on("userLastSeen", ({ userId: id, lastSeen }) => ...).
+
+Compute const targetLastSeen = lastSeenMap[targetUserId] || targetUser?.lastSeen;.
+
+Format with a relative time helper (Last seen just now, Last seen 5 mins ago, Last seen 2 hrs ago) and display it in the chat header whenever !isTargetOnline.
+
+# Paginated Message Fetching ($slice)
+
+- For Quick Revision For Main Features checck the Chat.jsx and socket.js file in the frontend and backend respectively
