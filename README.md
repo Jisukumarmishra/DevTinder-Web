@@ -303,3 +303,18 @@ Maintain page (default 1) and hasMore (boolean) state.
 On targetUserId change, reset page to 1 and fetch page 1 (prepend = false).
 
 On clicking "Load older messages", increment page and prepend the returned slice ([...chatMessages, ...prev]
+
+# TO restart the nginx
+
+- sudo systemctl restart nginx
+
+# to open a nginx config file
+
+- sudo nano /etc/nginx/sites-available/default
+
+# fronted nginx continuous deployment
+
+- git pull
+- npm install(npm ci)
+- npm run build
+- sudo cp -r dist/. /var/www/html/
