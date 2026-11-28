@@ -281,3 +281,25 @@ Format with a relative time helper (Last seen just now, Last seen 5 mins ago, La
 # Paginated Message Fetching ($slice)
 
 - For Quick Revision For Main Features checck the Chat.jsx and socket.js file in the frontend and backend respectively
+
+# feat: auth in socket.io (JWT Cookie Middleware)
+
+# feat: validate the userId, nake sure both the user is frined then allow to
+
+- create a rooom and chat to message or Friend-Only Authorization
+
+# feat: Online Status Indicator (Green Dot)
+
+# Dynamic "Last Seen" Tracking
+
+# Paginated Message Fetching ($slice)
+
+- Accept ?page=1&limit=20 and use MongoDB's negative $slice projection to fetch only the requested window from the end of the array:
+
+- Frontend (Chat.jsx):
+
+Maintain page (default 1) and hasMore (boolean) state.
+
+On targetUserId change, reset page to 1 and fetch page 1 (prepend = false).
+
+On clicking "Load older messages", increment page and prepend the returned slice ([...chatMessages, ...prev]
